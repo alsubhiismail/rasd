@@ -754,3 +754,19 @@ h3.sub { margin-top: 6px; }
 .rp-tb.rp-heat td.ph4 { background: #6F6436; color: #fff; font-weight: 700; }
 .rp-tb .rp-sum-row td { border-top: .4mm solid #8B7E49; }
 .rp-note { font-size: 8pt; color: #8A8576; margin: 1.5mm 0; }
+
+/* stopped flats (maintenance on hold) */
+.hold-card { display: flex; gap: 14px; align-items: flex-start; border: 2px solid #E0B44A; background: #FFF7E3; }
+.hold-card > svg { flex: none; width: 28px; height: 28px; color: #9A6B00; margin-top: 4px; }
+.hold-card h2 { font-size: 1.15rem; margin: 0 0 6px; }
+.hold-card p { margin: 0; }
+.hold-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; }
+.hold-u { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 48px; border-radius: 12px; border: 1px solid var(--line, #DDD6C4); background: var(--card, #fff); color: inherit; font: inherit; cursor: pointer; }
+.hold-u svg { width: 16px; height: 16px; }
+.hold-u.on { background: #FFF1CC; border-color: #D9A21B; color: #6B4A00; }
+.hold-list { display: flex; flex-direction: column; gap: 10px; }
+.hold-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line, #E6DFCC); }
+.hold-row:first-child { border-top: 0; }
+.hold-row small { display: block; color: var(--muted, #7A7465); margin-top: 2px; }
+.flag.hold { background: #FFF1CC; color: #6B4A00; }
+@media (prefers-color-scheme: dark) { .hold-card { background: #2E2614; border-color: #8A6A1E; } .hold-card > svg { color: #E7B54A; } .hold-u.on, .flag.hold { background: #3A2E12; color: #F1CF7A; border-color: #8A6A1E; } }

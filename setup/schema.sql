@@ -137,6 +137,11 @@ exception when duplicate_object then null; end $$;
 -- operations room, or a technician who was replaced) are kept in legs. Paused time is kept in seconds.
 alter table public.requests alter column photo_before drop not null;
 alter table public.requests add column if not exists source text not null default 'qr';
+-- a flat whose maintenance is stopped (e.g. unpaid rent): the tenant sees a contact message instead of the form
+alter table public.units add column if not exists hold boolean not null default false;
+alter table public.units add column if not exists hold_note text;
+alter table public.units add column if not exists hold_at timestamptz;
+alter table public.units add column if not exists hold_by uuid references public.staff(id);
 alter table public.requests add column if not exists created_by uuid references public.staff(id);
 alter table public.requests add column if not exists stage text not null default 'ops';
 alter table public.requests add column if not exists offered_at timestamptz;
@@ -509,8 +514,10 @@ $$;
 create or replace function public.unit_info(p_token text) returns json
 language sql stable security definer set search_path = public, pg_temp as $$
   select json_build_object('id', u.id, 'building_code', u.building_code, 'building_ar', u.building_ar, 'building_en', u.building_en,
-                           'label_ar', u.label_ar, 'label_en', u.label_en, 'kind', u.kind,
-                           'issues', (select s.data->'issueTypes' from public.settings s where s.id = 1))
+                           'label_ar', u.label_ar, 'label_en', u.label_en, 'kind', u.kind, 'hold', u.hold,
+                           'hold_msg', case when u.hold then (select s.data->'holdMsg' from public.settings s where s.id = 1) end,
+                           'issues', (select coalesce(jsonb_agg(e), '[]'::jsonb) from public.settings s, jsonb_array_elements(s.data->'issueTypes') e
+                                       where s.id = 1 and (not u.hold or e->>'k' in ('water_leak','sparks'))))
   from public.units u where u.token = p_token and u.active
 $$;
 
@@ -525,6 +532,8 @@ begin
     from public.settings s, jsonb_array_elements(s.data->'issueTypes') e
    where s.id = 1 and e->>'k' = p_issue limit 1;
   if v_pri is null then raise exception 'issue_required'; end if;
+  -- maintenance stopped for this flat: only safety emergencies (water leak, sparks) still go through
+  if u.hold and p_issue not in ('water_leak','sparks') then raise exception 'unit_on_hold'; end if;
   if coalesce(length(trim(p_description)), 0) < 3 then raise exception 'description_required'; end if;
   if coalesce(p_photo, '') !~ '^data:image/(jpeg|png|webp);base64,' or length(p_photo) < 1000 then raise exception 'photo_required'; end if;
   if length(p_photo) > 1500000 then raise exception 'photo_too_large'; end if;
@@ -1159,7 +1168,8 @@ begin
   return coalesce((select json_agg(json_build_object('id', u.id, 'building_code', u.building_code,
                      'building_ar', u.building_ar, 'building_en', u.building_en, 'label_ar', u.label_ar,
                      'label_en', u.label_en, 'kind', u.kind, 'token', case when me.role = 'admin' then u.token end,
-                     'active', u.active, 'sort', u.sort)
+                     'active', u.active, 'sort', u.sort, 'hold', u.hold, 'hold_note', u.hold_note, 'hold_at', u.hold_at,
+                     'hold_by', (select st.full_name from public.staff st where st.id = u.hold_by))
                      order by u.building_code, u.sort, u.label_en)
                    from public.units u), '[]'::json);
 end $$;
@@ -1194,6 +1204,18 @@ language plpgsql security definer set search_path = public, pg_temp as $$
 declare me public.staff := public._auth(p_token, array['admin']);
 begin
   update public.units set active = coalesce(p_active, true) where id = p_id;
+end $$;
+
+-- stop or restart maintenance for one flat: the maintenance supervisor or the manager
+create or replace function public.admin_unit_hold(p_token text, p_id uuid, p_hold boolean, p_note text default null) returns void
+language plpgsql security definer set search_path = public, pg_temp as $$
+declare me public.staff := public._auth(p_token, array['supervisor','admin']);
+begin
+  if coalesce(p_hold, false) then
+    update public.units set hold = true, hold_note = nullif(left(trim(coalesce(p_note, '')), 300), ''), hold_at = now(), hold_by = me.id where id = p_id;
+  else
+    update public.units set hold = false, hold_note = null, hold_at = null, hold_by = null where id = p_id;
+  end if;
 end $$;
 
 create or replace function public.admin_save_settings(p_token text, p_data jsonb) returns void
@@ -1353,7 +1375,7 @@ revoke all on function
   public.mgr_close(text,uuid,text), public.mgr_cancel(text,uuid,text),
   public.mgr_create_request(text,uuid,text,text,text,text,text,text,text,uuid,text), public.team_list(text),
   public.admin_save_staff(text,uuid,text,text,text,boolean,text,text,jsonb), public.admin_units(text),
-  public.admin_add_unit(text,text,text,text,text,text,text,int), public.admin_unit_active(text,uuid,boolean),
+  public.admin_add_unit(text,text,text,text,text,text,text,int), public.admin_unit_active(text,uuid,boolean), public.admin_unit_hold(text,uuid,boolean,text),
   public.admin_save_settings(text,jsonb),
   public.push_public_key(), public.push_subscribe(text, jsonb, text), public.push_unsubscribe(text, text),
   public.push_test(text), public.push_gone(text[]), public.admin_set_push(text, text, text, text, text), public.admin_push_status(text)
@@ -1376,7 +1398,7 @@ grant execute on function
   public.mgr_close(text,uuid,text), public.mgr_cancel(text,uuid,text),
   public.mgr_create_request(text,uuid,text,text,text,text,text,text,text,uuid,text), public.team_list(text),
   public.admin_save_staff(text,uuid,text,text,text,boolean,text,text,jsonb), public.admin_units(text),
-  public.admin_add_unit(text,text,text,text,text,text,text,int), public.admin_unit_active(text,uuid,boolean),
+  public.admin_add_unit(text,text,text,text,text,text,text,int), public.admin_unit_active(text,uuid,boolean), public.admin_unit_hold(text,uuid,boolean,text),
   public.admin_save_settings(text,jsonb),
   public.push_public_key(), public.push_subscribe(text, jsonb, text), public.push_unsubscribe(text, text),
   public.push_test(text), public.push_gone(text[]), public.admin_set_push(text, text, text, text, text), public.admin_push_status(text)

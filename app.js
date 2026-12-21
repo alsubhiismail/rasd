@@ -4,7 +4,7 @@
 'use strict';
 
 const CFG = Object.assign({ supabaseUrl: '', supabaseKey: '', orgAr: '', orgEn: '', appUrl: '', demo: false, embedded: false }, window.RASD_CONFIG || {});
-const DEFAULTS = {"v":3,"contractor":{"ar":"الطاؤوس","en":"Tawoos"},"targets":{"urgent":{"dispatch":10,"pickup":10,"arrive":15,"work":120},"normal":{"dispatch":30,"pickup":30,"arrive":60,"work":240}},"buildings":{"AZB":{"ar":"مبنى العذيبة","en":"Azaiba Building","type":"res","ops":30,"sort":1,"lat":null,"lng":null},"SAY":{"ar":"مبنى السيب","en":"Seeb Building","type":"res","ops":120,"sort":2,"lat":null,"lng":null},"MWL":{"ar":"مبنى الموالح","en":"Mawaleh Building","type":"res","ops":90,"sort":3,"lat":null,"lng":null},"BSH":{"ar":"مبنى بوشر","en":"Bousher Building","type":"res","ops":60,"sort":4,"lat":null,"lng":null},"HO":{"ar":"المكتب الرئيسي","en":"Head Office","type":"com","ops":30,"sort":5,"lat":null,"lng":null},"SCC":{"ar":"سابكو سنتر","en":"SABCO Centre","type":"com","ops":30,"sort":6,"lat":null,"lng":null},"OBTS":{"ar":"الواحة على الشاطئ","en":"Oasis by the Sea","type":"com","ops":30,"sort":7,"lat":null,"lng":null}},"repeatDays":30,"issueTypes":[{"k":"water_leak","p":"urgent","ar":"تسرّب مياه أو فيضان","en":"Water leak or flooding"},{"k":"no_power","p":"urgent","ar":"انقطاع الكهرباء","en":"Power outage"},{"k":"sparks","p":"urgent","ar":"شرارة أو رائحة احتراق","en":"Sparks or burning smell"},{"k":"no_water","p":"urgent","ar":"انقطاع المياه","en":"No water supply"},{"k":"drain_overflow","p":"urgent","ar":"انسداد أو طفح المجاري","en":"Blocked or overflowing drain"},{"k":"door_lock","p":"urgent","ar":"باب لا يُقفل","en":"Door will not lock"},{"k":"lift","p":"urgent","ar":"المصعد متوقف أو عالق","en":"Lift stopped or stuck"},{"k":"ac","p":"normal","ar":"المكيف لا يعمل أو لا يبرّد","en":"AC not working or not cooling"},{"k":"lights","p":"normal","ar":"إنارة لا تعمل","en":"Lights not working"},{"k":"sockets","p":"normal","ar":"أفياش أو مفاتيح كهرباء","en":"Sockets or switches"},{"k":"heater","p":"normal","ar":"سخان الماء","en":"Water heater"},{"k":"plumbing","p":"normal","ar":"حنفية أو سيفون أو شطاف","en":"Tap, toilet flush or hand spray"},{"k":"carpentry","p":"normal","ar":"أبواب أو نوافذ أو خزائن","en":"Doors, windows or cupboards"},{"k":"pests","p":"normal","ar":"حشرات","en":"Pests"},{"k":"other","p":"normal","ar":"أخرى","en":"Other"}]};
+const DEFAULTS = {"v":3,"contractor":{"ar":"الطاؤوس","en":"Tawoos"},"targets":{"urgent":{"dispatch":10,"pickup":10,"arrive":15,"work":120},"normal":{"dispatch":30,"pickup":30,"arrive":60,"work":240}},"buildings":{"AZB":{"ar":"مبنى العذيبة","en":"Azaiba Building","type":"res","ops":30,"sort":1,"lat":null,"lng":null},"SAY":{"ar":"مبنى السيب","en":"Seeb Building","type":"res","ops":120,"sort":2,"lat":null,"lng":null},"MWL":{"ar":"مبنى الموالح","en":"Mawaleh Building","type":"res","ops":90,"sort":3,"lat":null,"lng":null},"BSH":{"ar":"مبنى بوشر","en":"Bousher Building","type":"res","ops":60,"sort":4,"lat":null,"lng":null},"HO":{"ar":"المكتب الرئيسي","en":"Head Office","type":"com","ops":30,"sort":5,"lat":null,"lng":null},"SCC":{"ar":"سابكو سنتر","en":"SABCO Centre","type":"com","ops":30,"sort":6,"lat":null,"lng":null},"OBTS":{"ar":"الواحة على الشاطئ","en":"Oasis by the Sea","type":"com","ops":30,"sort":7,"lat":null,"lng":null}},"repeatDays":30,"holdMsg":{"ar":"يرجى التواصل مع إدارة التأجير وعلاقات المستأجرين.","en":"Please contact the Leasing and Tenant Relations team."},"issueTypes":[{"k":"water_leak","p":"urgent","ar":"تسرّب مياه أو فيضان","en":"Water leak or flooding"},{"k":"no_power","p":"urgent","ar":"انقطاع الكهرباء","en":"Power outage"},{"k":"sparks","p":"urgent","ar":"شرارة أو رائحة احتراق","en":"Sparks or burning smell"},{"k":"no_water","p":"urgent","ar":"انقطاع المياه","en":"No water supply"},{"k":"drain_overflow","p":"urgent","ar":"انسداد أو طفح المجاري","en":"Blocked or overflowing drain"},{"k":"door_lock","p":"urgent","ar":"باب لا يُقفل","en":"Door will not lock"},{"k":"lift","p":"urgent","ar":"المصعد متوقف أو عالق","en":"Lift stopped or stuck"},{"k":"ac","p":"normal","ar":"المكيف لا يعمل أو لا يبرّد","en":"AC not working or not cooling"},{"k":"lights","p":"normal","ar":"إنارة لا تعمل","en":"Lights not working"},{"k":"sockets","p":"normal","ar":"أفياش أو مفاتيح كهرباء","en":"Sockets or switches"},{"k":"heater","p":"normal","ar":"سخان الماء","en":"Water heater"},{"k":"plumbing","p":"normal","ar":"حنفية أو سيفون أو شطاف","en":"Tap, toilet flush or hand spray"},{"k":"carpentry","p":"normal","ar":"أبواب أو نوافذ أو خزائن","en":"Doors, windows or cupboards"},{"k":"pests","p":"normal","ar":"حشرات","en":"Pests"},{"k":"other","p":"normal","ar":"أخرى","en":"Other"}]};
 const DEMO_UNITS = {"buildings":[{"code":"AZB","ar":"مبنى العذيبة","en":"Azaiba Building","units":[{"kind":"flat","label_ar":"شقة 11","label_en":"Flat 11","token":"azb11-v6jt9x","sort":11},{"kind":"flat","label_ar":"شقة 12","label_en":"Flat 12","token":"azb12-vhbyze","sort":12},{"kind":"flat","label_ar":"شقة 13","label_en":"Flat 13","token":"azb13-bky9gm","sort":13},{"kind":"flat","label_ar":"شقة 14","label_en":"Flat 14","token":"azb14-msr63u","sort":14},{"kind":"flat","label_ar":"شقة 21","label_en":"Flat 21","token":"azb21-n7qnnu","sort":21},{"kind":"flat","label_ar":"شقة 22","label_en":"Flat 22","token":"azb22-4eu76z","sort":22},{"kind":"flat","label_ar":"شقة 23","label_en":"Flat 23","token":"azb23-rt4t62","sort":23},{"kind":"flat","label_ar":"شقة 24","label_en":"Flat 24","token":"azb24-cunkud","sort":24},{"kind":"flat","label_ar":"شقة 31","label_en":"Flat 31","token":"azb31-7zped2","sort":31},{"kind":"flat","label_ar":"شقة 32","label_en":"Flat 32","token":"azb32-sj2xbm","sort":32},{"kind":"flat","label_ar":"شقة 33","label_en":"Flat 33","token":"azb33-49c27v","sort":33},{"kind":"flat","label_ar":"شقة 34","label_en":"Flat 34","token":"azb34-sv3ah9","sort":34},{"kind":"flat","label_ar":"شقة 41","label_en":"Flat 41","token":"azb41-c3u93h","sort":41},{"kind":"flat","label_ar":"شقة 42","label_en":"Flat 42","token":"azb42-abp626","sort":42},{"kind":"flat","label_ar":"شقة 43","label_en":"Flat 43","token":"azb43-yjchw5","sort":43},{"kind":"flat","label_ar":"شقة 44","label_en":"Flat 44","token":"azb44-cnxm69","sort":44},{"kind":"flat","label_ar":"شقة 51","label_en":"Flat 51","token":"azb51-7jawz3","sort":51},{"kind":"flat","label_ar":"شقة 52","label_en":"Flat 52","token":"azb52-x8c3aq","sort":52},{"kind":"flat","label_ar":"شقة 53","label_en":"Flat 53","token":"azb53-yhc6ms","sort":53},{"kind":"flat","label_ar":"شقة 54","label_en":"Flat 54","token":"azb54-eea9wx","sort":54},{"kind":"flat","label_ar":"شقة 61","label_en":"Flat 61","token":"azb61-kz68wf","sort":61},{"kind":"flat","label_ar":"شقة 62","label_en":"Flat 62","token":"azb62-wgfyu9","sort":62},{"kind":"flat","label_ar":"شقة 63","label_en":"Flat 63","token":"azb63-f3jjhw","sort":63},{"kind":"flat","label_ar":"شقة 64","label_en":"Flat 64","token":"azb64-tst374","sort":64},{"kind":"common","label_ar":"المنطقة العامة","label_en":"Common area","token":"azbc-b8xswv","sort":100}]},{"code":"SAY","ar":"مبنى السيب","en":"Seeb Building","units":[{"kind":"common","label_ar":"المنطقة العامة","label_en":"Common area","token":"sayc-a5s5va","sort":100}]},{"code":"MWL","ar":"مبنى الموالح","en":"Mawaleh Building","units":[{"kind":"flat","label_ar":"شقة 1","label_en":"Flat 1","token":"mwl1-qsrtpq","sort":1},{"kind":"flat","label_ar":"شقة 2","label_en":"Flat 2","token":"mwl2-khwk8h","sort":2},{"kind":"flat","label_ar":"شقة 3","label_en":"Flat 3","token":"mwl3-5kv7u2","sort":3},{"kind":"flat","label_ar":"شقة 4","label_en":"Flat 4","token":"mwl4-2p9w8a","sort":4},{"kind":"flat","label_ar":"شقة 5","label_en":"Flat 5","token":"mwl5-dgfyn5","sort":5},{"kind":"flat","label_ar":"شقة 11","label_en":"Flat 11","token":"mwl11-i9jkuw","sort":11},{"kind":"flat","label_ar":"شقة 12","label_en":"Flat 12","token":"mwl12-bjivv2","sort":12},{"kind":"flat","label_ar":"شقة 13","label_en":"Flat 13","token":"mwl13-k3c9mh","sort":13},{"kind":"flat","label_ar":"شقة 14","label_en":"Flat 14","token":"mwl14-5dwuqu","sort":14},{"kind":"flat","label_ar":"شقة 15","label_en":"Flat 15","token":"mwl15-psg6ji","sort":15},{"kind":"flat","label_ar":"شقة 16","label_en":"Flat 16","token":"mwl16-yn8wj6","sort":16},{"kind":"flat","label_ar":"شقة 21","label_en":"Flat 21","token":"mwl21-c4qdnz","sort":21},{"kind":"flat","label_ar":"شقة 22","label_en":"Flat 22","token":"mwl22-dipizi","sort":22},{"kind":"flat","label_ar":"شقة 23","label_en":"Flat 23","token":"mwl23-4257wa","sort":23},{"kind":"flat","label_ar":"شقة 24","label_en":"Flat 24","token":"mwl24-nnmg5y","sort":24},{"kind":"flat","label_ar":"شقة 25","label_en":"Flat 25","token":"mwl25-6ev5eu","sort":25},{"kind":"flat","label_ar":"شقة 26","label_en":"Flat 26","token":"mwl26-nx6zx5","sort":26},{"kind":"flat","label_ar":"شقة 31","label_en":"Flat 31","token":"mwl31-sk8jdp","sort":31},{"kind":"flat","label_ar":"شقة 32","label_en":"Flat 32","token":"mwl32-zrdfx8","sort":32},{"kind":"flat","label_ar":"شقة 33","label_en":"Flat 33","token":"mwl33-tn4x7b","sort":33},{"kind":"flat","label_ar":"شقة 34","label_en":"Flat 34","token":"mwl34-xbzhek","sort":34},{"kind":"flat","label_ar":"شقة 35","label_en":"Flat 35","token":"mwl35-w5mf3i","sort":35},{"kind":"flat","label_ar":"شقة 36","label_en":"Flat 36","token":"mwl36-93ecmr","sort":36},{"kind":"common","label_ar":"المنطقة العامة","label_en":"Common area","token":"mwlc-25ss5i","sort":100}]},{"code":"BSH","ar":"مبنى بوشر","en":"Bousher Building","units":[{"kind":"common","label_ar":"المنطقة العامة","label_en":"Common area","token":"bshc-9arcwu","sort":100}]},{"code":"HO","ar":"المكتب الرئيسي","en":"Head Office","units":[{"kind":"common","label_ar":"المنطقة العامة","label_en":"Common area","token":"hoc-jxu2ur","sort":100}]},{"code":"SCC","ar":"سابكو سنتر","en":"SABCO Centre","units":[{"kind":"common","label_ar":"المنطقة العامة","label_en":"Common area","token":"sccc-2b2ze8","sort":100}]},{"code":"OBTS","ar":"الواحة على الشاطئ","en":"Oasis by the Sea","units":[{"kind":"common","label_ar":"المنطقة العامة","label_en":"Common area","token":"obtsc-tz7gxn","sort":100}]}]};
 const QS = new URLSearchParams(location.search);
 const DEMO = !!CFG.demo || QS.get('demo') === '1' || !(CFG.supabaseUrl && CFG.supabaseKey);
@@ -65,7 +65,15 @@ ar: {
   s_title: 'إعداد أول مرة', s_body: 'أنشئ حساب المدير. تظهر هذه الخطوة مرة واحدة فقط.', s_name: 'الاسم',
   s_pin2: 'أعد كتابة الرمز', s_mismatch: 'الرمزان غير متطابقين', s_submit: 'إنشاء الحساب',
   session_expired: 'انتهت الجلسة، سجّل الدخول من جديد.',
-  n_jobs: 'المهام', n_history: 'سجلي', n_board: 'اللوحة', n_eval: 'التقييم', n_team: 'الفريق', n_qr: 'رموز QR', n_settings: 'الإعدادات',
+  n_jobs: 'المهام', n_history: 'سجلي', n_board: 'اللوحة', n_eval: 'التقييم', n_team: 'الفريق', n_qr: 'رموز QR', n_settings: 'الإعدادات', n_holds: 'إيقاف الصيانة',
+  hd_title: 'إيقاف الصيانة', h_sub: 'شقق موقوفة عنها الصيانة، مثل المتأخرين عن دفع الإيجار. عند مسح رمز الشقة يرى المستأجر رسالة التواصل بدل نموذج البلاغ.',
+  h_safety: 'تبقى بلاغات السلامة متاحة لهذه الشقق: تسرّب المياه، والشرارة أو رائحة الاحتراق.', h_stop: 'إيقاف', h_resume: 'إعادة الصيانة', h_on: 'موقوفة',
+  h_count: '{n} موقوفة', h_reason: 'السبب (يراه الفريق فقط)', h_reason_ph: 'مثال: متأخر عن الإيجار، بطلب من مشرف المبنى', h_stop_title: 'إيقاف الصيانة عن {u}',
+  h_stop_body: 'لن يستطيع المستأجر إرسال بلاغ عادي، وسيرى رسالة التواصل. وتبقى بلاغات السلامة متاحة.', h_since: 'منذ {d} · {n}', h_msg: 'رسالة المستأجر في الشقق الموقوفة',
+  h_msg_hint: 'تظهر للمستأجر تحت عنوان «خدمة الصيانة لهذه الشقة موقوفة مؤقتاً».', h_msg_ar: 'بالعربية', h_msg_en: 'بالإنجليزية', h_saved: 'حُفظت الرسالة.', h_need: 'اكتب الرسالة بالعربية والإنجليزية.',
+  h_done_on: 'أُوقفت الصيانة عن {u}.', h_done_off: 'أُعيدت الصيانة إلى {u}.', h_none: 'لا توجد شقق موقوفة.', h_search: 'ابحث برقم الشقة', h_flag: 'صيانة موقوفة',
+  t_hold_title: 'خدمة الصيانة لهذه الشقة موقوفة مؤقتاً', t_hold_safety: 'في الطوارئ فقط (تسرّب مياه، شرارة أو رائحة احتراق) يمكنك الإبلاغ هنا:',
+  err_unit_on_hold: 'خدمة الصيانة لهذه الشقة موقوفة مؤقتاً.',
   j_mine: 'مهامي الحالية', j_new: 'مهام جديدة مسندة إليك', j_none_mine: 'لا توجد مهام مفتوحة لديك.', j_none_new: 'لا توجد مهام جديدة مسندة إليك.',
   j_alert: 'طلب جديد: {u}',
   tm_way: 'زمن الوصول', tm_work: 'زمن الإصلاح', tm_sign: 'بانتظار التوقيع', tm_total: 'المدة الإجمالية',
@@ -387,7 +395,15 @@ en: {
   s_title: 'First-time setup', s_body: 'Create the admin account. This step appears only once.', s_name: 'Name',
   s_pin2: 'Repeat the PIN', s_mismatch: 'The two PINs do not match', s_submit: 'Create account',
   session_expired: 'Your session ended. Please sign in again.',
-  n_jobs: 'Jobs', n_history: 'My record', n_board: 'Board', n_eval: 'Evaluation', n_team: 'Team', n_qr: 'QR codes', n_settings: 'Settings',
+  n_jobs: 'Jobs', n_history: 'My record', n_board: 'Board', n_eval: 'Evaluation', n_team: 'Team', n_qr: 'QR codes', n_settings: 'Settings', n_holds: 'Stopped flats',
+  hd_title: 'Stopped maintenance', h_sub: 'Flats whose maintenance is stopped, for example for unpaid rent. When the tenant scans the flat code they see the contact message instead of the request form.',
+  h_safety: 'Safety requests stay open for these flats: water leaks, and sparks or a burning smell.', h_stop: 'Stop', h_resume: 'Restart maintenance', h_on: 'Stopped',
+  h_count: '{n} stopped', h_reason: 'Reason (seen by the team only)', h_reason_ph: 'e.g. rent overdue, at the building supervisor’s request', h_stop_title: 'Stop maintenance for {u}',
+  h_stop_body: 'The tenant cannot send ordinary requests and sees the contact message. Safety requests stay open.', h_since: 'since {d} · {n}', h_msg: 'Message to tenants of stopped flats',
+  h_msg_hint: 'Shown to the tenant under “Maintenance for this flat is temporarily stopped”.', h_msg_ar: 'Arabic', h_msg_en: 'English', h_saved: 'Message saved.', h_need: 'Write the message in Arabic and English.',
+  h_done_on: 'Maintenance stopped for {u}.', h_done_off: 'Maintenance restarted for {u}.', h_none: 'No flats are stopped.', h_search: 'Search by flat number', h_flag: 'Maintenance stopped',
+  t_hold_title: 'Maintenance for this flat is temporarily stopped', t_hold_safety: 'For emergencies only (water leak, sparks or a burning smell) you can report here:',
+  err_unit_on_hold: 'Maintenance for this flat is temporarily stopped.',
   j_mine: 'My current jobs', j_new: 'New jobs for you', j_none_mine: 'You have no open jobs.', j_none_new: 'No new jobs for you.',
   j_alert: 'New request: {u}',
   tm_way: 'Time to arrive', tm_work: 'Repair time', tm_sign: 'Awaiting sign-off', tm_total: 'Total time',
@@ -836,6 +852,7 @@ async function settings(force) {
   }
   return S.settings;
 }
+const SAFETY_ISSUES = ['water_leak', 'sparks'];
 const issueList = () => ((S.settings && S.settings.issueTypes) || DEFAULTS.issueTypes);
 function issueLabel(k) { const i = issueList().find(x => x.k === k) || DEFAULTS.issueTypes.find(x => x.k === k); return i ? i[LANG] : k; }
 function targetsFor(r) {
@@ -907,6 +924,7 @@ async function dispatch(p, alive) {
     case 'new': return mgr ? vNewReq(alive) : go('/jobs');
     case 'team': return mgr ? vTeam(alive) : go('/jobs');
     case 'settings': return role === 'admin' ? vSettings(alive) : go('/');
+    case 'holds': return mgr ? vHolds(alive) : go('/jobs');
     case 'qr': return role === 'admin' ? (p[1] === 'print' ? vQrPrint(p[2], alive) : vQr(alive)) : go('/');
     default: return go(mgr ? '/board' : '/jobs');
   }
@@ -928,7 +946,7 @@ function navBar(active) {
   if (!me) return '';
   let items = me.role === 'technician'
     ? [['jobs', ICON.list, t('n_jobs')], ['history', ICON.chart, t('n_history')]]
-    : [['board', ICON.list, t('n_board')], ['reports', ICON.report, t('n_reports')], ['eval', ICON.chart, t('n_eval')], ['team', ICON.users, t('n_team')]];
+    : [['board', ICON.list, t('n_board')], ['reports', ICON.report, t('n_reports')], ['eval', ICON.chart, t('n_eval')], ['team', ICON.users, t('n_team')], ['holds', ICON.pause, t('n_holds')]];
   if (me.role === 'admin') items = items.concat([['qr', ICON.qr, t('n_qr')], ['settings', ICON.gear, t('n_settings')]]);
   return `<nav class="nav" aria-label="${t('app')}">${items.map(([k, ic, l]) => `<a href="#/${k}" class="${k === active ? 'on' : ''}">${ic}<span>${l}</span></a>`).join('')}</nav>`;
 }
@@ -1433,15 +1451,18 @@ async function vUnit(token, alive) {
   const contact = store.get(P + 'contact', {}) || {};
   const d = S.draft[token] || (S.draft[token] = { issue: '', desc: '', cname: contact.name || '', cphone: contact.phone || '' });
   const issues = unit.issues || issueList();
+  const hm = unit.hold ? ((unit.hold_msg && (unit.hold_msg[LANG] || unit.hold_msg.ar)) || (DEFAULTS.holdMsg[LANG])) : '';
+  const holdCard = unit.hold ? `<section class="card hold-card">${ICON.pause}<div><h2>${t('t_hold_title')}</h2><p>${esc(hm)}</p></div></section>` : '';
   page(`<div class="wrap narrow">
     <section class="unit-card"><div class="uc-ic">${unit.kind === 'common' ? ICON.building : ICON.door}</div><div><small>${esc(bName(unit))}</small><h1>${esc(uName(unit))}</h1></div></section>
+    ${holdCard}
     ${job ? `<section class="card"><h3>${ICON.wrench}${t('t_staff_here')}</h3>${job.status === 'accepted' && !job.hold_kind
       ? `<button class="btn primary block big" type="button" data-act="unit-arrive" data-id="${esc(job.id)}">${ICON.check}${t('t_staff_arrive', { no: job.no })}</button>`
       : job.status === 'onsite' ? `<button class="btn primary block big" type="button" data-act="unit-resume" data-id="${esc(job.id)}">${ICON.play}${t('d_resume_scan').split(':')[0]} · #${job.no}</button>`
       : `<p class="callout">${ICON.pause}<span>${esc(t('d_paused_title'))} · ${esc(holdLabel(job))}</span></p><a class="btn block" href="#/r/${esc(job.id)}">#${job.no}</a>`}</section>` : ''}
     ${tracked.length ? `<section class="card"><h3>${t('t_your')}</h3><div class="mine">${tracked.map(r => `<a class="mine-item ${r.status === 'finished' ? 'attn' : ''}" href="#/t/${esc(r.id)}/${esc(r.code)}"><span><b class="num">#${r.no}</b> · ${esc(issueLabel(r.issue_type))}</span>${r.status === 'finished' ? `<span class="btn sm primary">${t('t_sign_now')}</span>` : statusChip(r.status)}</a>`).join('')}</div></section>` : ''}
     <form class="card form" data-form="submit-req" novalidate>
-      <div><h2>${t('t_report')}</h2><p class="muted small">${t('t_report_sub')}</p></div>
+      ${unit.hold ? `<p class="callout">${ICON.alert}<span>${t('t_hold_safety')}</span></p>` : `<div><h2>${t('t_report')}</h2><p class="muted small">${t('t_report_sub')}</p></div>`}
       <fieldset class="field"><legend>${t('t_issue')} <i class="must">*</i></legend>
         <div class="choices">${issues.map((i, n) => `<label class="choice"><input type="radio" name="issue" id="is-${n}" value="${esc(i.k)}" ${d.issue === i.k ? 'checked' : ''}><span>${esc(i[LANG] || i.ar)}</span></label>`).join('')}</div>
         <p class="err" data-err="issue"></p></fieldset>
@@ -2655,6 +2676,43 @@ function staffModal(s) {
   </form>`);
 }
 
+/* ============================================================ views: stopped flats */
+async function vHolds(alive) {
+  page(loadingBox(), { staff: true, nav: 'holds' });
+  const [units] = await Promise.all([srpc('admin_units'), settings()]);
+  if (!alive()) return;
+  S.units = units;
+  const admin = S.session.me.role === 'admin';
+  const flats = units.filter(u => u.active && u.kind === 'flat');
+  const order = bCodes(), groups = [];
+  flats.forEach(u => { let g = groups.find(x => x.code === u.building_code); if (!g) groups.push((g = { code: u.building_code, ar: u.building_ar, en: u.building_en, units: [] })); g.units.push(u); });
+  groups.sort((a, b) => ((order.indexOf(a.code) + 1 || 99) - (order.indexOf(b.code) + 1 || 99)));
+  const held = flats.filter(u => u.hold);
+  const msg = (S.settings && S.settings.holdMsg) || DEFAULTS.holdMsg;
+  const unitBtn = u => `<button type="button" class="hold-u ${u.hold ? 'on' : ''}" data-act="hold-pick" data-id="${esc(u.id)}" aria-pressed="${u.hold ? 'true' : 'false'}">${u.hold ? ICON.pause : ''}<b>${esc(LANG === 'ar' ? u.label_ar : u.label_en)}</b></button>`;
+  page(`<div class="wrap wide">
+    <div class="sec-h"><h1>${t('hd_title')}</h1>${held.length ? `<span class="flag hold">${t('h_count', { n: held.length })}</span>` : ''}</div>
+    <p class="muted">${t('h_sub')}</p>
+    <p class="callout">${ICON.shield}<span>${t('h_safety')}</span></p>
+    <section class="card"><h3>${t('h_on')} <span class="count">${held.length}</span></h3>
+      ${held.length ? `<div class="hold-list">${held.map(u => `<div class="hold-row"><div><b>${esc(bName(u))} · ${esc(uName(u))}</b><small>${esc(t('h_since', { d: fDT(u.hold_at), n: u.hold_by || '' }))}${u.hold_note ? ' · ' + esc(u.hold_note) : ''}</small></div><button type="button" class="btn sm" data-act="hold-off" data-id="${esc(u.id)}">${ICON.play}${t('h_resume')}</button></div>`).join('')}</div>` : `<p class="muted">${t('h_none')}</p>`}
+    </section>
+    ${groups.map(g => `<section class="card"><h3>${esc(LANG === 'ar' ? g.ar : g.en)} <span class="count">${g.units.length}</span></h3><div class="hold-grid">${g.units.map(unitBtn).join('')}</div></section>`).join('')}
+    ${admin ? `<form class="card form" data-form="hold-msg" novalidate><h3>${t('h_msg')}</h3><p class="hint">${t('h_msg_hint')}</p>
+      <div class="field"><label for="hm-ar">${t('h_msg_ar')}</label><textarea id="hm-ar" name="ar" rows="2" maxlength="300">${esc(msg.ar || '')}</textarea></div>
+      <div class="field"><label for="hm-en">${t('h_msg_en')}</label><textarea id="hm-en" name="en" rows="2" maxlength="300" dir="ltr">${esc(msg.en || '')}</textarea></div>
+      <p class="err" data-err="form"></p><div class="row end"><button class="btn primary" type="submit">${t('save')}</button></div></form>` : ''}
+  </div>`, { staff: true, nav: 'holds' });
+}
+function holdModal(u) {
+  modal(`<form class="form" data-form="hold-on" novalidate><input type="hidden" name="id" value="${esc(u.id)}">
+    <h3>${esc(t('h_stop_title', { u: bName(u) + ' · ' + uName(u) }))}</h3><p class="muted">${t('h_stop_body')}</p>
+    <div class="field"><label for="ho-n">${t('h_reason')} <span class="opt">(${t('optional')})</span></label><input id="ho-n" name="note" maxlength="300" placeholder="${esc(t('h_reason_ph'))}"></div>
+    <p class="err" data-err="form"></p>
+    <div class="row end"><button type="button" class="btn ghost" data-act="modal-close">${t('cancel')}</button><button class="btn primary" type="submit">${ICON.pause}${t('h_stop')}</button></div>
+  </form>`);
+}
+
 /* ============================================================ views: settings */
 async function vSettings(alive) {
   page(loadingBox(), { staff: true, nav: 'settings' });
@@ -3453,6 +3511,8 @@ const ACT = {
   'issue-add': () => { $('#issues').insertAdjacentHTML('beforeend', issueRow({ k: '', p: 'normal', ar: '', en: '' })); const rows = $$('#issues .issue-row'); $('input', rows[rows.length - 1]).focus(); },
   'issue-del': el => { if ($$('#issues .issue-row').length > 1) el.closest('.issue-row').remove(); },
   'unit-new': () => unitModal(),
+  'hold-pick': el => { const u = (S.units || []).find(x => x.id === el.dataset.id); if (!u) return; if (u.hold) ACT['hold-off'](el); else holdModal(u); },
+  'hold-off': el => busy(el, async () => { const u = (S.units || []).find(x => x.id === el.dataset.id); await srpc('admin_unit_hold', { p_id: el.dataset.id, p_hold: false, p_note: null }); if (u) toast(t('h_done_off', { u: bName(u) + ' · ' + uName(u) })); render(); }),
   'unit-toggle': el => busy(el, async () => { await srpc('admin_unit_active', { p_id: el.dataset.id, p_active: el.dataset.on === '1' }); render(); }),
   guide: el => { if (el.dataset.role) setSession(Demo.loginAs(el.dataset.role)); S.list = null; S.team = null; go(el.dataset.to); },
   'dm-unit': () => { const v = $('#dm-unit').value; S.unit = null; go('/u/' + encodeURIComponent(v)); },
@@ -3622,6 +3682,16 @@ const FORM = {
     const m = f.closest('.modal'), note = f.querySelector('[name="note"]').value.trim();
     if (note.length < 3) return setErr(f, 'note', t('d_reason_need'));
     await busy(f.querySelector('[type="submit"]'), async () => { await m._reason(note); closeModal(m); });
+  },
+  'hold-on': async f => {
+    const id = f.querySelector('[name="id"]').value, note = f.querySelector('[name="note"]').value.trim(), u = (S.units || []).find(x => x.id === id);
+    await busy(f.querySelector('[type="submit"]'), async () => { await srpc('admin_unit_hold', { p_id: id, p_hold: true, p_note: note || null }); closeModal(f.closest('.modal')); if (u) toast(t('h_done_on', { u: bName(u) + ' · ' + uName(u) })); render(); });
+  },
+  'hold-msg': async f => {
+    const ar = f.querySelector('[name="ar"]').value.trim(), en = f.querySelector('[name="en"]').value.trim();
+    if (!ar || !en) return setErr(f, 'form', t('h_need'));
+    const st = JSON.parse(JSON.stringify(S.settings || DEFAULTS)); st.holdMsg = { ar, en };
+    await busy(f.querySelector('[type="submit"]'), async () => { await srpc('admin_save_settings', { p_data: st }); S.settings = st; toast(t('h_saved')); });
   },
   staff: async f => {
     clearErrs(f);
@@ -3837,10 +3907,11 @@ const Demo = (function () {
   const issueOf = k => db.settings.issueTypes.find(i => i.k === k);
   const H = {
     get_settings: () => db.settings,
-    unit_info: a => { const u = db.units.find(x => x.token === a.p_token && x.active); return u ? { id: u.id, building_code: u.building_code, building_ar: u.building_ar, building_en: u.building_en, label_ar: u.label_ar, label_en: u.label_en, kind: u.kind, issues: db.settings.issueTypes } : null; },
+    unit_info: a => { const u = db.units.find(x => x.token === a.p_token && x.active); return u ? { id: u.id, building_code: u.building_code, building_ar: u.building_ar, building_en: u.building_en, label_ar: u.label_ar, label_en: u.label_en, kind: u.kind, hold: !!u.hold, hold_msg: u.hold ? (db.settings.holdMsg || DEFAULTS.holdMsg) : null, issues: db.settings.issueTypes.filter(i => !u.hold || SAFETY_ISSUES.includes(i.k)) } : null; },
     submit_request: a => {
       const u = db.units.find(x => x.token === a.p_token && x.active); if (!u) fail('invalid_unit');
       const it = issueOf(a.p_issue); if (!it) fail('issue_required');
+      if (u.hold && !SAFETY_ISSUES.includes(it.k)) fail('unit_on_hold');
       if (!a.p_description || a.p_description.trim().length < 3) fail('description_required');
       if (!isImg(a.p_photo)) fail('photo_required');
       if (db.requests.filter(r => r.unit_id === u.id && Date.now() - D(r.created_at) < 600000).length >= 3) fail('slow_down');
@@ -4055,7 +4126,7 @@ const Demo = (function () {
       if ((a.p_pin || a.p_active === false) && s.id !== me.id) Object.keys(db.sessions).forEach(k => { if (db.sessions[k] === s.id) delete db.sessions[k]; });
       return { id: s.id };
     },
-    admin_units: a => { const me = auth(a.p_token, ['supervisor', 'admin']); return db.units.slice().sort((x, y) => x.building_code.localeCompare(y.building_code) || x.sort - y.sort).map(u => Object.assign({}, u, { token: me.role === 'admin' ? u.token : null })); },
+    admin_units: a => { const me = auth(a.p_token, ['supervisor', 'admin']); return db.units.slice().sort((x, y) => x.building_code.localeCompare(y.building_code) || x.sort - y.sort).map(u => Object.assign({}, u, { token: me.role === 'admin' ? u.token : null, hold: !!u.hold, hold_by: u.hold_by ? ((db.staff.find(x => x.id === u.hold_by) || {}).full_name || null) : null })); },
     admin_add_unit: a => {
       auth(a.p_token, ['admin']); const code = String(a.p_building_code || '').trim().toUpperCase();
       if (!/^[A-Z0-9]{2,8}$/.test(code) || !a.p_building_ar || !a.p_building_en) fail('bad_building'); if (!a.p_label_ar || !a.p_label_en) fail('label_required');
@@ -4065,6 +4136,11 @@ const Demo = (function () {
       db.settings.buildings = db.settings.buildings || {};
       if (!db.settings.buildings[code]) db.settings.buildings[code] = { ar: u.building_ar, en: u.building_en, type: 'res', ops: 60, sort: 50 };
       return { id: u.id, token: u.token };
+    },
+    admin_unit_hold: a => {
+      const me = auth(a.p_token, ['supervisor', 'admin']); const u = db.units.find(x => x.id === a.p_id); if (!u) fail('not_found');
+      if (a.p_hold) Object.assign(u, { hold: true, hold_note: String(a.p_note || '').trim().slice(0, 300) || null, hold_at: now(), hold_by: me.id });
+      else Object.assign(u, { hold: false, hold_note: null, hold_at: null, hold_by: null });
     },
     admin_unit_active: a => { auth(a.p_token, ['admin']); const u = db.units.find(x => x.id === a.p_id); if (u) u.active = !!a.p_active; },
     admin_save_settings: a => {
