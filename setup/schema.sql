@@ -130,6 +130,8 @@ alter table public.requests add column if not exists escalated_at timestamptz;
 -- Technicians belong to a team: the building handymen (hm) or the operations room (ops).
 alter table public.staff add column if not exists team text not null default 'ops';
 alter table public.staff add column if not exists sites text[] not null default '{}';
+-- a PIN the manager set (the first 123456, or a reset) must be replaced by the person at their next sign-in
+alter table public.staff add column if not exists must_change_pin boolean not null default false;
 do $$ begin alter table public.staff add constraint staff_team_chk check (team in ('hm','ops'));
 exception when duplicate_object then null; end $$;
 
@@ -231,7 +233,9 @@ begin
    where se.token_hash = encode(digest(coalesce(p_token, ''), 'sha256'), 'hex')
      and se.expires_at > now() and st.active;
   if not found then raise exception 'auth_required'; end if;
-  if p_roles is not null and not (s.role = any (p_roles)) then raise exception 'not_allowed'; end if;
+  -- '*pin' = any role, and allowed while the person still has to replace the PIN the manager gave them
+  if s.must_change_pin and not (p_roles is not null and '*pin' = any (p_roles)) then raise exception 'pin_change_required'; end if;
+  if p_roles is not null and not ('*pin' = any (p_roles)) and not (s.role = any (p_roles)) then raise exception 'not_allowed'; end if;
   return s;
 end $$;
 
@@ -244,7 +248,8 @@ begin
   values (encode(digest(v_token, 'sha256'), 'hex'), p_staff, now() + interval '90 days');
   select * into s from public.staff where id = p_staff;
   return json_build_object('token', v_token,
-    'me', json_build_object('id', s.id, 'name', s.full_name, 'role', s.role, 'phone', s.phone, 'team', s.team, 'sites', to_json(s.sites)));
+    'me', json_build_object('id', s.id, 'name', s.full_name, 'role', s.role, 'phone', s.phone, 'team', s.team, 'sites', to_json(s.sites),
+                            'must_change_pin', s.must_change_pin));
 end $$;
 
 -- targets by priority, in minutes: {acceptance by the technician, repair, distribution by the supervisor}
@@ -628,9 +633,21 @@ $$;
 
 create or replace function public.staff_me(p_token text) returns json
 language plpgsql security definer set search_path = public, pg_temp as $$
-declare me public.staff := public._auth(p_token);
+declare me public.staff := public._auth(p_token, array['*pin']);
 begin
-  return json_build_object('id', me.id, 'name', me.full_name, 'role', me.role, 'phone', me.phone, 'team', me.team, 'sites', to_json(me.sites));
+  return json_build_object('id', me.id, 'name', me.full_name, 'role', me.role, 'phone', me.phone, 'team', me.team, 'sites', to_json(me.sites),
+                           'must_change_pin', me.must_change_pin);
+end $$;
+
+-- the person replaces their own PIN (required after the manager set it)
+create or replace function public.staff_change_pin(p_token text, p_old text, p_new text) returns void
+language plpgsql security definer set search_path = public, extensions, pg_temp as $$
+declare me public.staff := public._auth(p_token, array['*pin']);
+begin
+  if me.pin_hash <> crypt(coalesce(p_old, ''), me.pin_hash) then raise exception 'pin_wrong'; end if;
+  if coalesce(p_new, '') !~ '^[0-9]{6}$' then raise exception 'pin_format'; end if;
+  if p_new = p_old or p_new in ('123456','654321','012345','111111','000000') or p_new ~ '^(.)\1{5}$' then raise exception 'pin_weak'; end if;
+  update public.staff set pin_hash = crypt(p_new, gen_salt('bf', 8)), must_change_pin = false, failed_logins = 0, locked_until = null where id = me.id;
 end $$;
 
 -- ------------------------------------------------------- staff: reading
@@ -1112,8 +1129,8 @@ begin
   if v_team = 'hm' and cardinality(v_sites) = 0 then raise exception 'sites_required'; end if;
   if p_id is null then
     if nullif(p_pin, '') is null then raise exception 'pin_format'; end if;
-    insert into public.staff (full_name, phone, role, pin_hash, active, team, sites)
-    values (left(trim(p_name), 80), v_phone, p_role, crypt(p_pin, gen_salt('bf', 8)), coalesce(p_active, true), v_team, v_sites)
+    insert into public.staff (full_name, phone, role, pin_hash, active, team, sites, must_change_pin)
+    values (left(trim(p_name), 80), v_phone, p_role, crypt(p_pin, gen_salt('bf', 8)), coalesce(p_active, true), v_team, v_sites, true)
     returning id into v_id;
   else
     if p_id = me.id and (p_role <> 'admin' or not coalesce(p_active, true)) then raise exception 'not_self'; end if;
@@ -1121,6 +1138,7 @@ begin
        set full_name = left(trim(p_name), 80), phone = v_phone, role = p_role, active = coalesce(p_active, true),
            team = v_team, sites = v_sites,
            pin_hash = case when nullif(p_pin, '') is not null then crypt(p_pin, gen_salt('bf', 8)) else pin_hash end,
+           must_change_pin = case when nullif(p_pin, '') is not null and p_id <> me.id then true else must_change_pin end,
            failed_logins = case when nullif(p_pin, '') is not null then 0 else failed_logins end,
            locked_until = case when nullif(p_pin, '') is not null then null else locked_until end
      where id = p_id and removed_at is null
@@ -1362,7 +1380,7 @@ revoke all on function
   public.get_settings(), public.unit_info(text), public.submit_request(text,text,text,text,text,text,text),
   public.track_request(uuid,text), public.tenant_signoff(uuid,text,text,int,text),
   public.setup_status(), public.setup_admin(text,text,text), public.staff_login(text,text),
-  public.staff_logout(text), public.staff_me(text), public.staff_requests(text,timestamptz,timestamptz),
+  public.staff_logout(text), public.staff_me(text), public.staff_change_pin(text,text,text), public.staff_requests(text,timestamptz,timestamptz),
   public.staff_request(text,uuid), public.report_requests(text,timestamptz,timestamptz),
   public.report_counts(text,timestamptz,timestamptz,text,text),
   public.report_units(text,timestamptz,timestamptz,text), public.unit_history(text,uuid), public.admin_remove_staff(text,uuid),
@@ -1385,7 +1403,7 @@ grant execute on function
   public.get_settings(), public.unit_info(text), public.submit_request(text,text,text,text,text,text,text),
   public.track_request(uuid,text), public.tenant_signoff(uuid,text,text,int,text),
   public.setup_status(), public.setup_admin(text,text,text), public.staff_login(text,text),
-  public.staff_logout(text), public.staff_me(text), public.staff_requests(text,timestamptz,timestamptz),
+  public.staff_logout(text), public.staff_me(text), public.staff_change_pin(text,text,text), public.staff_requests(text,timestamptz,timestamptz),
   public.staff_request(text,uuid), public.report_requests(text,timestamptz,timestamptz),
   public.report_counts(text,timestamptz,timestamptz,text,text),
   public.report_units(text,timestamptz,timestamptz,text), public.unit_history(text,uuid), public.admin_remove_staff(text,uuid),

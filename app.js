@@ -118,7 +118,9 @@ ar: {
   e_col_count: 'العدد', h_title: 'سجلي', h_month: 'هذا الشهر',
   tm_title: 'فريق العمل', tm_add: 'إضافة عضو', tm_edit: 'تعديل', tm_name: 'الاسم', tm_phone: 'رقم الهاتف', tm_role: 'الدور',
   tm_active: 'الحساب نشط', tm_inactive: 'موقوف', tm_locked: 'مقفل مؤقتاً', tm_pin: 'الرمز السري (6 أرقام)',
-  tm_pin_new: 'رمز جديد (اتركه فارغاً للإبقاء على الحالي)', tm_gen: 'توليد', tm_saved: 'تم الحفظ. أعطِ {n} الرمز السري {p} ورابط الدخول.',
+  tm_pin_new: 'رمز جديد (اتركه فارغاً للإبقاء على الحالي)', tm_gen: 'توليد', tm_saved: 'تم الحفظ. أعطِ {n} الرمز السري {p} ورابط الدخول. سيطلب منه رصد تغييره عند أول دخول.', tm_pin_first: 'أول رمز 123456، ويغيّره صاحب الحساب بنفسه عند أول دخول.',
+  cp_title: 'اختر رمزك السري', cp_sub: 'أول دخول لك: غيّر الرمز الذي أعطاك إياه المدير برمز من 6 أرقام لا يعرفه غيرك.', cp_old: 'الرمز الحالي', cp_new: 'الرمز الجديد (6 أرقام)', cp_new2: 'أعد كتابة الرمز الجديد', cp_submit: 'حفظ الرمز', cp_done: 'تم تغيير رمزك السري.', cp_link: 'تغيير رمزي السري',
+  err_pin_wrong: 'الرمز الحالي غير صحيح.', err_pin_weak: 'اختر رمزاً أصعب: لا 123456 ولا أرقام مكررة، ولا نفس الرمز القديم.', err_pin_change_required: 'غيّر رمزك السري أولاً.',
   tm_saved_plain: 'تم الحفظ.', tm_readonly: 'إضافة الأعضاء وتعديلهم وحذفهم من صلاحية المدير فقط.', tm_share: 'رابط دخول الفريق',
   tm_saved_demo: 'في النموذج التجريبي يبقى {n} على هذا الجهاز فقط، فجرّب دوره من «تبديل الدور». الدخول من جواله برقم الجوال والرمز {p} يعمل بعد التشغيل الفعلي.',
   tm_share_demo: 'في النموذج التجريبي يفتح هذا الرابط نسخة تجريبية مستقلة على كل جهاز، فلا يدخل به الموظف من جواله ولا تصل بياناته إليك. يعمل الدخول لكل الفريق بعد التشغيل الفعلي.',
@@ -448,7 +450,9 @@ en: {
   e_col_count: 'Count', h_title: 'My record', h_month: 'This month',
   tm_title: 'Team', tm_add: 'Add member', tm_edit: 'Edit', tm_name: 'Name', tm_phone: 'Phone number', tm_role: 'Role',
   tm_active: 'Account active', tm_inactive: 'Disabled', tm_locked: 'Temporarily locked', tm_pin: 'PIN (6 digits)',
-  tm_pin_new: 'New PIN (leave empty to keep the current one)', tm_gen: 'Generate', tm_saved: 'Saved. Give {n} the PIN {p} and the sign-in link.',
+  tm_pin_new: 'New PIN (leave empty to keep the current one)', tm_gen: 'Generate', tm_saved: 'Saved. Give {n} the PIN {p} and the sign-in link. Rasd will ask them to change it at first sign-in.', tm_pin_first: 'The first PIN is 123456; the person changes it at their first sign-in.',
+  cp_title: 'Choose your PIN', cp_sub: 'First sign-in: replace the PIN the manager gave you with a 6-digit PIN only you know.', cp_old: 'Current PIN', cp_new: 'New PIN (6 digits)', cp_new2: 'Repeat the new PIN', cp_submit: 'Save PIN', cp_done: 'Your PIN has been changed.', cp_link: 'Change my PIN',
+  err_pin_wrong: 'The current PIN is wrong.', err_pin_weak: 'Choose a harder PIN: not 123456, not repeated digits, not your old PIN.', err_pin_change_required: 'Change your PIN first.',
   tm_saved_plain: 'Saved.', tm_readonly: 'Only the manager can add, change or remove members.', tm_share: 'Team sign-in link',
   tm_saved_demo: 'In the demo, {n} exists on this device only, so try their role with “Switch role”. Signing in from their own phone with their number and the PIN {p} works once Rasd is live.',
   tm_share_demo: 'In the demo this link opens a separate sample copy on each device, so staff cannot sign in with it from their phones and nothing they do reaches you. Sign-in works for the whole team once Rasd is live.',
@@ -838,7 +842,7 @@ async function rpc(fn, args) {
 async function srpc(fn, args) {
   if (!S.session) { signOut(true); throw new Error('auth_required'); }
   try { return await rpc(fn, Object.assign({ p_token: S.session.token }, args || {})); }
-  catch (e) { if (e.message === 'auth_required') signOut(true); throw e; }
+  catch (e) { if (e.message === 'auth_required') signOut(true); else if (e.message === 'pin_change_required' && S.session) { S.session.me.must_change_pin = true; setTimeout(() => go('/pin')); } throw e; }
 }
 function errMsg(e) {
   const code = (e && e.message) || 'generic';
@@ -913,6 +917,8 @@ async function dispatch(p, alive) {
   if (r === 'setup') return vSetup(alive);
   if (r === 'login') return vLogin(alive);
   if (!S.session) return DEMO ? go('/demo') : go('/login');
+  if (r === 'pin') return vChangePin(alive);
+  if (S.session.me && S.session.me.must_change_pin) return go('/pin');
   const role = S.session.me.role, mgr = role !== 'technician';
   switch (r) {
     case 'jobs': return mgr ? go('/board') : vJobs(alive);
@@ -1550,6 +1556,19 @@ function tenantSignForm(r) {
 }
 
 /* ============================================================ views: sign-in */
+function vChangePin(alive) {
+  const forced = !!(S.session.me && S.session.me.must_change_pin);
+  page(`<div class="wrap narrow"><form class="card form" data-form="change-pin" novalidate>
+    <div><h1>${t('cp_title')}</h1>${forced ? `<p class="muted small">${t('cp_sub')}</p>` : ''}</div>
+    <div class="field"><label for="cp-o">${t('cp_old')}</label><input id="cp-o" name="old" type="password" inputmode="numeric" maxlength="6" dir="ltr" autocomplete="current-password" required></div>
+    <div class="field"><label for="cp-n">${t('cp_new')}</label><input id="cp-n" name="pin" type="password" inputmode="numeric" maxlength="6" dir="ltr" autocomplete="new-password" required></div>
+    <div class="field"><label for="cp-n2">${t('cp_new2')}</label><input id="cp-n2" name="pin2" type="password" inputmode="numeric" maxlength="6" dir="ltr" autocomplete="new-password" required></div>
+    <p class="err" data-err="form"></p>
+    <button class="btn primary block big" type="submit">${t('cp_submit')}</button>
+    ${forced ? `<button class="btn ghost block" type="button" data-act="logout">${t('logout')}</button>` : `<a class="btn ghost block" href="#/">${t('back')}</a>`}
+  </form></div>`, { staff: true });
+}
+
 async function vLogin(alive) {
   if (S.session) return go('/');
   if (LIVE) {
@@ -2670,7 +2689,7 @@ function staffModal(s) {
     <fieldset class="field sites" ${kind === 'hm' ? '' : 'hidden'}><legend>${t('tm_sites')}</legend><p class="hint">${t('tm_hm_hint')}</p>
       <div class="chips">${res.map(c => `<label class="chip-check"><input type="checkbox" name="site" value="${esc(c)}" ${sites.includes(c) ? 'checked' : ''}><span>${esc(bLabel(c))}</span></label>`).join('')}</div></fieldset>
     ${s && !self ? `<label class="check"><input type="checkbox" name="active" ${s.active ? 'checked' : ''}> ${t('tm_active')}</label>` : ''}
-    <div class="field"><label for="st-pin">${s ? t('tm_pin_new') : t('tm_pin')}</label><div class="row"><input id="st-pin" name="pin" inputmode="numeric" maxlength="6" dir="ltr" value="${s ? '' : genPin()}"><button type="button" class="btn sm" data-act="gen-pin">${t('tm_gen')}</button></div></div>
+    <div class="field"><label for="st-pin">${s ? t('tm_pin_new') : t('tm_pin')}</label><div class="row"><input id="st-pin" name="pin" inputmode="numeric" maxlength="6" dir="ltr" value="${s ? '' : '123456'}"><button type="button" class="btn sm" data-act="gen-pin">${t('tm_gen')}</button></div><p class="hint">${t('tm_pin_first')}</p></div>
     <p class="err" data-err="form"></p>
     <div class="row end">${s && !self ? `<button type="button" class="btn ghost danger push-start" data-act="staff-del" data-id="${esc(s.id)}">${ICON.trash}${t('tm_delete')}</button>` : ''}<button type="button" class="btn ghost" data-act="modal-close">${t('cancel')}</button><button class="btn primary" type="submit">${t('save')}</button></div>
   </form>`);
@@ -3559,6 +3578,17 @@ const FORM = {
       toast(t('t_thanks')); render();
     });
   },
+  'change-pin': async f => {
+    clearErrs(f);
+    const v = n => f.querySelector(`[name="${n}"]`).value.trim();
+    if (!/^[0-9]{6}$/.test(v('pin'))) return setErr(f, 'form', t('err_pin_format'));
+    if (v('pin') !== v('pin2')) return setErr(f, 'form', t('s_mismatch'));
+    if (v('pin') === v('old') || v('pin') === '123456' || /^(.)\1{5}$/.test(v('pin'))) return setErr(f, 'form', t('err_pin_weak'));
+    await busy(f.querySelector('[type="submit"]'), async () => {
+      await srpc('staff_change_pin', { p_old: v('old'), p_new: v('pin') });
+      S.session.me.must_change_pin = false; store.set(P + 'session', S.session); toast(t('cp_done')); go('/');
+    });
+  },
   login: async f => {
     clearErrs(f);
     const phone = f.querySelector('[name="phone"]').value, pin = f.querySelector('[name="pin"]').value.trim();
@@ -3834,10 +3864,12 @@ const Demo = (function () {
   function auth(tok, roles) {
     const id = db.sessions[tok], s = id && db.staff.find(x => x.id === id && x.active);
     if (!s) fail('auth_required');
-    if (roles && roles.indexOf(s.role) < 0) fail('not_allowed');
+    const anyPin = roles && roles.indexOf('*pin') >= 0;
+    if (s.must_change_pin && !anyPin) fail('pin_change_required');
+    if (roles && !anyPin && roles.indexOf(s.role) < 0) fail('not_allowed');
     return s;
   }
-  const meOf = s => ({ id: s.id, name: s.full_name, role: s.role, phone: s.phone, team: s.team || 'ops', sites: s.sites || [] });
+  const meOf = s => ({ id: s.id, name: s.full_name, role: s.role, phone: s.phone, team: s.team || 'ops', sites: s.sites || [], must_change_pin: !!s.must_change_pin });
   function session(s) { const tok = uid() + uid(); db.sessions[tok] = s.id; return { token: tok, me: meOf(s) }; }
   function ev(rid, actor, e, note) { db.events.push({ id: ++db.seq.ev, request_id: rid, at: now(), actor: actor || null, ev: e, note: note ? String(note).trim().slice(0, 500) || null : null }); }
   const bset = code => ((db.settings.buildings || {})[code]) || {};
@@ -3949,7 +3981,14 @@ const Demo = (function () {
     setup_admin: () => fail('already_setup'),
     staff_login: a => { const s = db.staff.find(x => x.phone === normPhone(a.p_phone)); return !s || !s.active || s.pin !== a.p_pin ? { error: 'bad_login' } : session(s); },
     staff_logout: a => { delete db.sessions[a.p_token]; },
-    staff_me: a => meOf(auth(a.p_token)),
+    staff_me: a => meOf(auth(a.p_token, ['*pin'])),
+    staff_change_pin: a => {
+      const s = auth(a.p_token, ['*pin']);
+      if (s.pin !== a.p_old) fail('pin_wrong');
+      if (!/^[0-9]{6}$/.test(a.p_new || '')) fail('pin_format');
+      if (a.p_new === a.p_old || ['123456', '654321', '012345'].includes(a.p_new) || /^(.)\1{5}$/.test(a.p_new)) fail('pin_weak');
+      s.pin = a.p_new; s.must_change_pin = false;
+    },
     staff_requests: a => {
       const me = auth(a.p_token), F = a.p_from ? D(a.p_from).getTime() : -Infinity, T = a.p_to ? D(a.p_to).getTime() : Infinity;
       return db.requests.filter(r => sees(me, r) && (['new', 'assigned', 'accepted', 'onsite', 'finished'].includes(r.status) || (D(r.created_at) >= F && D(r.created_at) < T)))
@@ -4120,10 +4159,10 @@ const Demo = (function () {
       const team = a.p_team === 'hm' && a.p_role === 'technician' ? 'hm' : 'ops';
       const sites = team === 'hm' ? Array.from(new Set((Array.isArray(a.p_sites) ? a.p_sites : []).map(x => String(x).trim().toUpperCase()).filter(x => /^[A-Z0-9]{2,8}$/.test(x)))) : [];
       if (team === 'hm' && !sites.length) fail('sites_required');
-      if (!a.p_id) { if (!a.p_pin) fail('pin_format'); const s = { id: uid(), full_name: a.p_name.trim(), phone, role: a.p_role, team, sites, pin: a.p_pin, active: true, created_at: now() }; db.staff.push(s); return { id: s.id }; }
+      if (!a.p_id) { if (!a.p_pin) fail('pin_format'); const s = { id: uid(), full_name: a.p_name.trim(), phone, role: a.p_role, team, sites, pin: a.p_pin, active: true, must_change_pin: true, created_at: now() }; db.staff.push(s); return { id: s.id }; }
       const s = db.staff.find(x => x.id === a.p_id && !x.removed_at); if (!s) fail('not_found');
       if (s.id === me.id && (a.p_role !== 'admin' || a.p_active === false)) fail('not_self');
-      Object.assign(s, { full_name: a.p_name.trim(), phone, role: a.p_role, team, sites, active: a.p_active !== false }); if (a.p_pin) s.pin = a.p_pin;
+      Object.assign(s, { full_name: a.p_name.trim(), phone, role: a.p_role, team, sites, active: a.p_active !== false }); if (a.p_pin) { s.pin = a.p_pin; if (s.id !== me.id) s.must_change_pin = true; }
       if ((a.p_pin || a.p_active === false) && s.id !== me.id) Object.keys(db.sessions).forEach(k => { if (db.sessions[k] === s.id) delete db.sessions[k]; });
       return { id: s.id };
     },
